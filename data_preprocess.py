@@ -393,30 +393,6 @@ if __name__ == '__main__':
             internal_file.write(f"{directory}\n")
         
 
-        
-    
-    # file_names = get_file_names('./data0301','nii.gz')
-    # idx = 0
-    # for _, file_name in tqdm(enumerate(file_names, 0), total=len(file_names) - 1, desc="\033[31mdata preprocessing:\033[0m"):
-    #     if 'PRE' in file_name:
-    #         pre_name = file_name
-    #         post_name = file_name.replace('PRE', 'POST')
-    #         if os.path.isfile(pre_name) and os.path.isfile(post_name):
-    #             pre_image = resample_image(pre_name)
-    #             post_image = resample_image(post_name)
-    #             pre_crop = crop_around_center(pre_image, crop_size)
-    #             post_crop = crop_around_center(post_image, crop_size)
-    #             # post_regis = register_images(pre_crop, post_crop)
-    #             if idx % 5 == 0:
-    #                 # np.savez_compressed(f'./dataset/val/img/{idx}.npz', pre_crop)
-    #                 # np.savez_compressed(f'./dataset/val/label/{idx}.npz', post_crop)
-    #                 sitk.WriteImage(pre_crop, f'./dataset/val/img/{idx}.nii.gz')
-    #                 sitk.WriteImage(post_crop, f'./dataset/val/label/{idx}.nii.gz')
-    #             else:
-    #                 # np.savez_compressed(f'./dataset/train/img/{idx}.npz', pre_crop)
-    #                 # np.savez_compressed(f'./dataset/train/label/{idx}.npz', post_crop)
-    #                 sitk.WriteImage(pre_crop, f'./dataset/train/img/{idx}.nii.gz')
-    #                 sitk.WriteImage(post_crop, f'./dataset/train/label/{idx}.nii.gz')
-    #             idx+=1
+
                 
                 
