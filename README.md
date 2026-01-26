@@ -14,7 +14,7 @@ Official implementation of the paper: **"ARPFlow: Natural Growth-Simulated Flow 
 ## 🌟 Overview
 [cite_start]ARPFlow is a physiology-inspired generative framework designed to predict the 3D healed morphology of the alveolar ridge six months after tooth extraction[cite: 6, 85]. [cite_start]By simulating natural growth and resorption dynamics, it provides a "real-time" clinical decision-making tool to determine if additional bone grafting is necessary before the actual surgery[cite: 7, 50].
 
-![Clinical Workflow Contrast](你的图片路径/image.png)
+![Clinical Workflow Contrast](fig/fig2.png)
 
 [cite_start]This novel paradigm addresses the limitations of the traditional approach—such as the prolonged 6-month waiting period and increased treatment burden—by enabling clinicians to assess the final healing outcome preoperatively[cite: 48, 51].
 
