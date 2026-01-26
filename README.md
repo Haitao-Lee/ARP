@@ -12,11 +12,11 @@ Official implementation of the paper: **"ARPFlow: Natural Growth-Simulated Flow 
 ---
 
 ## 🌟 Overview
-[cite_start]ARPFlow is a physiology-inspired generative framework designed to predict the 3D healed morphology of the alveolar ridge six months after tooth extraction[cite: 6, 85]. [cite_start]By simulating natural growth and resorption dynamics, it provides a "real-time" clinical decision-making tool to determine if additional bone grafting is necessary before the actual surgery[cite: 7, 50].
+ARPFlow is a physiology-inspired generative framework designed to predict the 3D healed morphology of the alveolar ridge six months after tooth extraction. By simulating natural growth and resorption dynamics, it provides a "real-time" clinical decision-making tool to determine if additional bone grafting is necessary before the actual surgery.
 
 ![Clinical Workflow Contrast](fig/fig2.png)
 
-[cite_start]This novel paradigm addresses the limitations of the traditional approach—such as the prolonged 6-month waiting period and increased treatment burden—by enabling clinicians to assess the final healing outcome preoperatively[cite: 48, 51].
+This novel paradigm addresses the limitations of the traditional approach—such as the prolonged 6-month waiting period and increased treatment burden—by enabling clinicians to assess the final healing outcome preoperatively.
 
 
 
@@ -25,18 +25,19 @@ Official implementation of the paper: **"ARPFlow: Natural Growth-Simulated Flow 
 * **Physical-informed Self-correcting Solver (PSS):** An integral solver that integrates physical constraints at each step to repair irregular fissures.
 * **3D Geometry-aware Loss (3DGL):** A specialized loss function that mitigates abnormal surface protrusions and ensures fine-grained morphological control.
 
+## 🦷 Performance Comparison
+Qualitative comparison of ARPFlow against SOTA generative models across various clinical cases.
+![Clinical Workflow Contrast](fig/fig5.png)
+
 
 ---
 
 ## 📝 Citation
 If you find this research or code useful, please cite our work:
 
-```bibtex
+```bibtex (to be updated)
 @article{li2025arpflow,
   title={ARPFlow: Natural Growth-Simulated Flow Matching Supporting Precise Post-preservation Alveolar Ridge Morphology Remodeling},
   author={Haitao Li, Xinbo Yu, Yixin Shan, Jiangchang Xu, Puxun Tu, Feng Wang, Yiqun Wu, Xiaojun Chen},
-  journal={Journal of LaTeX Class Files / IEEE},
-  volume={XX},
-  number={XX},
-  year={2025}
+  year={2026}
 }
