@@ -16,9 +16,6 @@ ARPFlow is a physiology-inspired generative framework designed to predict the 3D
 
 ![Clinical Workflow Contrast](fig/fig2.png)
 
-This novel paradigm addresses the limitations of the traditional approach—such as the prolonged 6-month waiting period and increased treatment burden—by enabling clinicians to assess the final healing outcome preoperatively.
-
-
 
 ### Key Contributions:
 * **Natural Growth-Simulated Sampler (NGS):** A nonlinear sampler that mimics the physiological healing process of extraction sockets to eliminate "socket underfilling".
