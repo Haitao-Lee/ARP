@@ -126,21 +126,6 @@ class dataset(Dataset):
 
 
 
-# train_x_paths = []
-# train_y_paths = []
-
-# train_file_path_list = os.listdir(args.train_img_dir)
-# for _, path in tqdm(enumerate(train_file_path_list, 0), total=len(train_file_path_list) - 1, desc="\033[31mCollecting Training Data:\033[0m"):
-#     train_x_paths
-#     train_x_paths.append(sitk.GetArrayFromImage(sitk.ReadImage(args.train_img_dir + '/' + path)))
-#     train_y_paths.append(sitk.GetArrayFromImage(sitk.ReadImage(args.train_label_dir + '/' + path)))
-# valid_x_paths = []
-# valid_y_paths = []
-# valid_file_path_list = os.listdir(args.val_img_dir)
-# for _, path in tqdm(enumerate(train_file_path_list, 0), total=len(train_file_path_list) - 1, desc="\033[31mCollecting Validation Data:\033[0m"):
-#     valid_x_paths.append(sitk.GetArrayFromImage(sitk.ReadImage(args.val_img_dir + '/' + path)))
-#     valid_y_paths.append(sitk.GetArrayFromImage(sitk.ReadImage(args.val_label_dir + '/' + path)))
-
 
 with open('all_dir_list.txt', 'r', encoding='utf-8') as f:
     lines = [line.strip() for line in f]
@@ -175,55 +160,3 @@ train_loader = DataLoader(dataset=train_dataset, batch_size=1, shuffle=True)
 valid_dataset = dataset(valid_img_paths, valid_label_paths)
 valid_loader = DataLoader(dataset=valid_dataset, batch_size=1, shuffle=True)
 
-# with open('all_dir_list.txt', 'r', encoding='utf-8') as f:
-#     lines = [line.strip() for line in f]
-
-# img_paths = []
-# label_paths = []
-
-# for line in lines:
-#     file_names = data_preprocess.get_file_names(line, 'nii.gz')
-#     for file_name in file_names:
-#         if 'PRE' in file_name:
-#             pre_name = file_name
-#             post_name = file_name.replace('PRE', 'POST')
-#     img_paths.append(pre_name)
-#     label_paths.append(post_name)
-
-
-
-# all_dataset = dataset(img_paths, label_paths)
-# all_dataloader = DataLoader(dataset=all_dataset, batch_size=1, shuffle=True)
-
-# total_len = len(all_dataset)  # 374
-# train_len, val_len, test_len = 224, 75, 75
-
-# # 生成索引，并按间隔选择（这里使用顺序 + 间隔采样的方式）
-# indices = np.arange(total_len)
-# # 打乱顺序
-# np.random.seed(42)
-# np.random.shuffle(indices)
-
-# train_indices = indices[:train_len]
-# val_indices   = indices[train_len:train_len+val_len]
-# test_indices  = indices[train_len+val_len:train_len+val_len+test_len]
-
-# # 创建子集 dataloader
-# train_loader = DataLoader(Subset(all_dataset, train_indices), batch_size=1, shuffle=False)
-# val_loader   = DataLoader(Subset(all_dataset, val_indices), batch_size=1, shuffle=False)
-# test_loader  = DataLoader(Subset(all_dataset, test_indices), batch_size=1, shuffle=False)
-
-# # 统计 _y2 的分布
-# def get_y2_distribution(dataloader):
-#     counts = np.zeros(3, dtype=int)  # 假设 3 类
-#     for _, _, y2 in dataloader:
-#         # 如果 y2 是 one-hot
-#         if y2.ndim > 1:
-#             y2 = np.argmax(y2, axis=1)
-#         for label in y2:
-#             counts[int(label)] += 1
-#     return counts
-
-# print("Train _y2 distribution:", get_y2_distribution(train_loader))
-# print("Val   _y2 distribution:", get_y2_distribution(val_loader))
-# print("Test  _y2 distribution:", get_y2_distribution(test_loader))
