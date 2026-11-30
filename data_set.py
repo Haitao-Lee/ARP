@@ -127,32 +127,60 @@ class dataset(Dataset):
 
 
 
-with open('all_dir_list.txt', 'r', encoding='utf-8') as f:
-    lines = [line.strip() for line in f]
-    
-training_list   = [line for i, line in enumerate(lines) if i % 5 != 4] #[line for i, line in enumerate(lines)]
-validation_list = lines[4::5]
+# ---------------------------------------------------------------------------
+# Train / validation / test split
+#
+# The reported internal evaluation set is every fifth case of
+# ``internal_dir_list.txt`` (indices 0, 5, 10, ...). It must stay completely
+# unseen during training, so the remaining cases are split again into a
+# training set and a *disjoint* validation set used for model selection.
+# The cohorts listed in ``external_dir_list.txt`` are never read here and stay
+# fully held out for external validation.
+# ---------------------------------------------------------------------------
+TEST_STRIDE = 5
+
+with open('internal_dir_list.txt', 'r', encoding='utf-8') as f:
+    lines = [line.strip() for line in f if line.strip()]
+
+# Reported internal test set.
+test_list = lines[0::TEST_STRIDE]
+
+# Cases available for fitting.
+remaining = [line for i, line in enumerate(lines) if i % TEST_STRIDE != 0]
+
+# Disjoint validation split carved out of the remaining cases.
+validation_list = remaining[4::TEST_STRIDE]
+training_list = [line for i, line in enumerate(remaining) if i % TEST_STRIDE != 4]
+
 train_img_paths = []
 train_label_paths = []
 valid_img_paths = []
 valid_label_paths = []
+
 for line in training_list:
-    file_names = data_preprocess.get_file_names(line, 'nii.gz')
-    for file_name in file_names:
+    pre_name = post_name = None
+    for file_name in data_preprocess.get_file_names(line, 'nii.gz'):
         if 'PRE' in file_name:
             pre_name = file_name
             post_name = file_name.replace('PRE', 'POST')
+    if pre_name is None:
+        continue
     train_img_paths.append(pre_name)
     train_label_paths.append(post_name)
 
 for line in validation_list:
-    file_names = data_preprocess.get_file_names(line, 'nii.gz')
-    for file_name in file_names:
+    pre_name = post_name = None
+    for file_name in data_preprocess.get_file_names(line, 'nii.gz'):
         if 'PRE' in file_name:
             pre_name = file_name
             post_name = file_name.replace('PRE', 'POST')
+    if pre_name is None:
+        continue
     valid_img_paths.append(pre_name)
     valid_label_paths.append(post_name)
+
+print(f"[data_set] train={len(train_img_paths)}  "
+      f"val={len(valid_img_paths)}  test={len(test_list)} (held out)")
 
 
 train_dataset = dataset(train_img_paths, train_label_paths)
