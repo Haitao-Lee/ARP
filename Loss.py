@@ -1015,26 +1015,40 @@ def custom_loss(pred, label, mask, alpha=1.0, beta=0.3, gamma=0.1):
     return loss.mean()
 
 
-def gradient_extreme_loss_3d(pred, label, k = 3):
-    """
-    3D tensor (B, D, H, W) → joint loss for
-        1. voxel-wise gradient distribution alignment (MSE on 6-neighbour gradients)
-        2. local extreme-value alignment (L1 on 3×3×3 patch max/min)
+def gradient_extreme_loss_3d(pred, label, k=3):
+    """Joint gradient / extremum alignment loss for 3-D velocity fields.
+
+    Two terms are combined:
+
+    1. Voxel-wise gradient distribution alignment, i.e. MSE between
+       first-order finite differences of the prediction and of the target
+       along each spatial axis.
+    2. Local extremum alignment, i.e. L1 between the k x k x k neighbourhood
+       maximum (and minimum) of the prediction and of the target.
+
+    The extrema are obtained with ``F.max_pool3d`` (and ``-max_pool3d(-x)`` for
+    the minimum), so every voxel is compared against its true 3-D
+    neighbourhood. Both terms are differentiable almost everywhere:
+    ``max_pool3d`` routes the gradient of each window to its maximal element,
+    so the term contributes a well-defined subgradient to the prediction.
 
     Parameters
     ----------
     pred : torch.Tensor
-        Predicted 3D map, shape (B, D, H, W).
+        Predicted velocity field, shape (B, D, H, W).
     label : torch.Tensor
-        Ground-truth 3D map, same shape.
-    weight : float
-        Regularisation strength for the joint term.
+        Target velocity field, same shape.
+    k : int
+        Side length of the neighbourhood. Must be odd.
 
     Returns
     -------
     torch.Tensor
-        Scalar joint loss (no grad required).
+        Scalar joint loss.
     """
+    if k % 2 == 0:
+        raise ValueError("k must be odd so that windows are centred on a voxel")
+
     # ---- 1. gradient distribution: MSE on 6-neighbour gradients ----
     # 6-neighbour differences (D, H, W directions)
     grad_p = [pred - pred.roll(shifts=1, dims=d) for d in (1, 2, 3)]
@@ -1043,19 +1057,20 @@ def gradient_extreme_loss_3d(pred, label, k = 3):
     grad_mse = sum(F.mse_loss(gp.view(gp.size(0), -1), gl.view(gl.size(0), -1))
                    for gp, gl in zip(grad_p, grad_l))
 
-    # ---- 2. local extreme alignment: L1 on 3×3×3 patch max/min ----
+    # ---- 2. local extremum alignment over true k x k x k neighbourhoods ----
+    # max_pool3d / -max_pool3d(-x) expect a channel dimension.
     pad = k // 2
-    # unfold → (B, k³, N_voxels)
-    pred_patches = F.unfold(pred, kernel_size=k, padding=pad).transpose(1, 2)
-    label_patches = F.unfold(label, kernel_size=k, padding=pad).transpose(1, 2)
-    # L1 on patch max & min
-    extreme_l1 = (
-            torch.abs(pred_patches.max(dim=1)[0] - label_patches.max(dim=1)[0]) +
-            torch.abs(pred_patches.min(dim=1)[0] - label_patches.min(dim=1)[0])
-    ).mean()
+    v_pred = pred.unsqueeze(1)
+    v_label = label.unsqueeze(1)
+    max_p = F.max_pool3d(v_pred, kernel_size=k, stride=1, padding=pad).squeeze(1)
+    max_l = F.max_pool3d(v_label, kernel_size=k, stride=1, padding=pad).squeeze(1)
+    min_p = -F.max_pool3d(-v_pred, kernel_size=k, stride=1, padding=pad).squeeze(1)
+    min_l = -F.max_pool3d(-v_label, kernel_size=k, stride=1, padding=pad).squeeze(1)
+
+    extreme_l1 = ((max_p - max_l).abs() + (min_p - min_l).abs()).mean()
 
     # ---- 3. joint loss ----
-    return grad_mse + 0.05*extreme_l1
+    return grad_mse + 0.05 * extreme_l1
 
 
 def flow_combined_loss(
