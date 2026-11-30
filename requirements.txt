@@ -1,0 +1,41 @@
+# ARPFlow — inference and evaluation helpers
+#
+# Install with:
+#   pip install -r requirements.txt
+#
+# Notes
+# -----
+# * `cc3d`, `monai`, `torchdiffeq` and `scikit-learn` are imported at module level
+#   by the solver / loss code, so they are hard requirements rather than optional.
+# * `vtk` is only needed for the optional Gaussian smoothing of predictions
+#   (`predict.py --smooth`); scipy is used when vtk is unavailable.
+
+# --- Core deep learning -----------------------------------------------------
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.23.0
+scipy>=1.9.0
+
+# --- Medical image I/O and processing --------------------------------------
+SimpleITK>=2.2.0
+nibabel>=5.0.0
+monai>=1.2.0
+cc3d>=2.1.0
+scikit-learn>=1.2.0          # DBSCAN used by Loss.keep_largest_cluster
+pandas>=1.5.0                # metadata tables in data_preprocess
+openpyxl>=3.1.0              # reading the .xlsx metadata sheets
+
+# --- ODE integration --------------------------------------------------------
+torchdiffeq>=0.2.3
+
+# --- Backbones and utilities ------------------------------------------------
+einops>=0.6.0
+timm>=0.9.0
+
+# --- Training loop / logging ------------------------------------------------
+transformers>=4.30.0         # HfArgumentParser
+tqdm>=4.65.0
+matplotlib>=3.7.0
+
+# --- Optional ---------------------------------------------------------------
+# vtk>=9.2.0                 # Gaussian smoothing in predict.py (scipy fallback)

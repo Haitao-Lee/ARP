@@ -1,0 +1,52 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+
+# Packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Datasets and preprocessing artefacts
+dataset/
+data/
+datasets/
+*.nii
+*.nii.gz
+*.nrrd
+*.mha
+*.mhd
+*.dcm
+*.xlsx
+*.csv
+
+# Checkpoints and experiment outputs
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+outputs/
+output/
+runs/
+exp*/
+loss/
+sampling_states/
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
