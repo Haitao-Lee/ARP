@@ -124,18 +124,30 @@ layout and list format.
 python train.py
 ```
 
-The training script reads `all_dir_list.txt`, holds out every fifth line
-(`lines[4::5]`) for validation, balances the three difficulty classes by duplication,
-and fits the velocity network with a flow-matching objective:
+The training script reads `internal_dir_list.txt` and builds three disjoint sets:
+
+| split | cases | definition |
+|---|---|---|
+| test | 59 | every fifth case (indices 0, 5, 10, …), held out |
+| validation | 46 | every fifth case of the remainder, used for model selection |
+| training | 186 | the rest |
+
+The cohorts listed in `external_dir_list.txt` are never read during training and are
+reserved for external validation. Loading the module prints the three counts so the
+split can be verified at a glance.
+
+Training balances the three difficulty classes by duplication and fits the velocity
+network with a flow-matching objective:
 
 ```
 L = ||v_theta - v*||^2 + 1e-2 * ( sum_d ||Δ_d v_theta - Δ_d v*||^2 + 5e-2 * L_ext )
 ```
 
-where `v*` is the target velocity produced by the NGS sampler and `Δ_d` is a
-first-order finite difference along axis `d`. Checkpoints are written to
-`./checkpoints` (configurable via `--save_model`), the run log to `./ARPFlow.log`,
-and loss curves to `./loss/`.
+where `v*` is the target velocity produced by the NGS sampler, `Δ_d` is a first-order
+finite difference along axis `d`, and `L_ext` compares the local maximum and minimum
+of the prediction and the target over true 3 × 3 × 3 neighbourhoods. Checkpoints are
+written to `./checkpoints` (configurable via `--save_model`), the run log to
+`./ARPFlow.log`, and loss curves to `./loss/`.
 
 Training was performed on 2 × RTX 3090 with a batch size of 1 and mixed precision
 (`torch.autocast`, bfloat16).
