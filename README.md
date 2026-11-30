@@ -1,28 +1,60 @@
-# ARPFlow
+# ARPFlow: Natural Growth-Simulated Flow Matching for Alveolar Ridge Remodeling
 
-Official implementation of **“ARPFlow: Natural Growth-Simulated Flow Matching Supporting Precise Post-preservation Alveolar Ridge Morphology Remodeling.”**
+Official implementation of the paper: **“ARPFlow: Natural Growth-Simulated Flow Matching Supporting Precise Post-preservation Alveolar Ridge Morphology Remodeling.”**
 
-ARPFlow predicts the 3D morphology of the alveolar ridge six months after tooth
-extraction, starting from the pre-operative CBCT-derived bone mask. The predicted
-healed ridge can be used to decide, before surgery, whether additional bone
-augmentation will be required.
+> [!CAUTION]
+> The codebase is under active cleanup: logic is being simplified and the modules
+> are being made more self-contained. Expect occasional breaking changes until the
+> camera-ready release.
+
+---
+
+## 🌟 Overview
+
+ARPFlow is a physiology-inspired generative framework designed to predict the 3D
+healed morphology of the alveolar ridge six months after tooth extraction. By
+simulating natural growth and resorption dynamics, it provides a "real-time"
+clinical decision-making tool to determine whether additional bone grafting is
+necessary before the actual surgery.
 
 <p align="center">
-  <img src="fig/fig2.png" width="90%">
+  <img src="fig/fig2.png" width="90%" alt="Clinical workflow contrast">
+  <br>
+  <em>Clinical workflow: conventional assessment versus pre-operative prediction with ARPFlow.</em>
+</p>
+
+### Key Contributions
+
+* **Natural Growth-Simulated Sampler (NGS):** a nonlinear sampler that mimics the
+  physiological healing process of extraction sockets to eliminate "socket underfilling".
+* **Physiology-inspired Self-correcting Solver (PSS):** an integral solver that applies
+  anatomical constraints at each step to repair irregular fissures.
+* **3D Geometry-aware Loss (3DGL):** a specialized loss that mitigates abnormal surface
+  protrusions and provides fine-grained morphological control.
+
+## 🦷 Performance Comparison
+
+Qualitative comparison of ARPFlow against state-of-the-art generative models across
+various clinical cases.
+
+<p align="center">
+  <img src="fig/fig5.png" width="90%" alt="Qualitative comparison">
+  <br>
+  <em>Predictions of ARPFlow and competing methods on representative cases.</em>
 </p>
 
 ## Method
 
-ARPFlow casts ridge remodeling as a continuous-time flow between the
-pre-operative and post-operative shapes and is built from three components:
+ARPFlow casts ridge remodeling as a continuous-time flow between the pre-operative
+and post-operative shapes:
 
 | Component | Role |
 |---|---|
-| **Natural Growth-Simulated sampler (NGS)** | Builds the training trajectory with a distance-transform-driven, accelerated-then-decelerated schedule, so intermediate states follow the physiological filling of the extraction socket instead of a straight line. |
-| **Physiology-inspired Self-correcting Solver (PSS)** | Integrates the predicted velocity field and applies anatomical constraints at every step to close fissures and suppress isolated fragments. |
-| **3D Geometry-aware Loss (3DGL)** | Combines voxel-wise flow matching with finite-difference gradient alignment and extrema alignment to limit spurious surface protrusions. |
+| **NGS** | Builds the training trajectory with a distance-transform-driven, accelerated-then-decelerated schedule, so intermediate states follow the physiological filling of the extraction socket instead of a straight line. |
+| **PSS** | Integrates the predicted velocity field and applies anatomical constraints at every step to close fissures and suppress isolated fragments. |
+| **3DGL** | Combines voxel-wise flow matching with finite-difference gradient alignment and extrema alignment. |
 
-## Repository structure
+## Repository Structure
 
 ```
 ARP/
@@ -54,14 +86,14 @@ conda activate arpflow
 pip install -r requirements.txt
 ```
 
-`torchdiffeq`, `cc3d`, `monai` and `scikit-learn` are imported at module level by
-the solver and loss code, so they are required rather than optional.
+`torchdiffeq`, `cc3d`, `monai` and `scikit-learn` are imported at module level by the
+solver and loss code, so they are required rather than optional.
 
-## Data preparation
+## Data Preparation
 
-The code operates on **binary bone masks**, not on raw CBCT intensities. Every
-case is a folder containing one pre-operative and one post-operative volume whose
-names contain `PRE` and `POST` respectively:
+The code operates on **binary bone masks**, not on raw CBCT intensities. Every case
+is a folder containing one pre-operative and one post-operative volume whose names
+contain `PRE` and `POST` respectively:
 
 ```
 dataset/
@@ -75,16 +107,16 @@ dataset/
 ```
 
 Volumes must be resampled to **0.2 mm isotropic** and cropped or padded to
-**192 × 192 × 192** (see `data_preprocess.py`). Predictions are produced on the
-same grid, so any deviation is rejected by `predict.py` with an explicit error.
+**192 × 192 × 192** (see `data_preprocess.py`). Predictions are produced on the same
+grid, so any deviation is rejected by `predict.py` with an explicit error.
 
-Two plain-text files are used by the training and evaluation scripts:
+Two plain-text files drive the training and evaluation scripts:
 
 * `all_dir_list.txt` — one case directory per line, used by `data_set.py`.
 * `internal_dir_list.txt`, `external_dir_list.txt` — cohorts used for reporting.
 
-The clinical dataset cannot be released. To train on your own data, follow the
-same layout and list format.
+The clinical dataset cannot be released. To train on your own data, follow the same
+layout and list format.
 
 ## Training
 
@@ -93,19 +125,20 @@ python train.py
 ```
 
 The training script reads `all_dir_list.txt`, holds out every fifth line
-(`lines[4::5]`) for validation, balances the three difficulty classes by
-duplication, and fits the velocity network with a flow-matching objective:
+(`lines[4::5]`) for validation, balances the three difficulty classes by duplication,
+and fits the velocity network with a flow-matching objective:
 
 ```
 L = ||v_theta - v*||^2 + 1e-2 * ( sum_d ||Δ_d v_theta - Δ_d v*||^2 + 5e-2 * L_ext )
 ```
 
 where `v*` is the target velocity produced by the NGS sampler and `Δ_d` is a
-first-order finite difference along axis `d`. Checkpoints are written to `./checkpoints` (configurable via `--save_model`), the
-run log to `./ARPFlow.log`, and loss curves to `./loss/`.
+first-order finite difference along axis `d`. Checkpoints are written to
+`./checkpoints` (configurable via `--save_model`), the run log to `./ARPFlow.log`,
+and loss curves to `./loss/`.
 
-Training was performed on 2 × RTX 3090 with a batch size of 1 and mixed
-precision (`torch.autocast`, bfloat16).
+Training was performed on 2 × RTX 3090 with a batch size of 1 and mixed precision
+(`torch.autocast`, bfloat16).
 
 ## Inference
 
@@ -117,9 +150,9 @@ python predict.py \
     --steps 10
 ```
 
-For every case the script writes `pred.nii.gz` and, when the ground-truth POST
-volume is available, `gt.nii.gz`. Use `--smooth 0` to disable the final Gaussian
-smoothing, or `--largest-cluster` to keep only the largest connected component.
+For every case the script writes `pred.nii.gz` and, when the ground-truth POST volume
+is available, `gt.nii.gz`. Use `--smooth 0` to disable the final Gaussian smoothing,
+or `--largest-cluster` to keep only the largest connected component.
 
 ## Evaluation
 
@@ -127,15 +160,16 @@ smoothing, or `--largest-cluster` to keep only the largest connected component.
 python evaluate.py --root ./outputs/ARPFlow/internal --csv results/internal.csv
 ```
 
-Reported metrics: Dice, Precision, Recall, mIoU, ASD, HD95, maximum surface
-distance and mean squared surface distance. Surface distances are computed on
-6-connected surface voxels in millimetres using the spacing stored in the NIfTI
-header.
+Reported metrics: Dice, Precision, Recall, mIoU, ASD, HD95, maximum surface distance
+and mean squared surface distance. Surface distances are computed on 6-connected
+surface voxels in millimetres using the spacing stored in the NIfTI header.
 
-## Citation
+## 📝 Citation
+
+If you find this research or code useful, please cite our work:
 
 ```bibtex
-@article{li2026arpflow,
+@article{li2025arpflow,
   title   = {ARPFlow: Natural Growth-Simulated Flow Matching Supporting Precise
              Post-preservation Alveolar Ridge Morphology Remodeling},
   author  = {Li, Haitao and Yu, Xinbo and Shan, Yixin and Xu, Jiangchang and
