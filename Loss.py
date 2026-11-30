@@ -372,7 +372,7 @@ class SmoothLoss3D:
         gmag = torch.sqrt(gx**2 + gy**2 + gz**2 + 1e-8)
         return gmag.mean()
 
-    # ---------- 4. 复合 ----------
+    # ---------- 4. Composite ----------
     def __call__(self, pred, target):
         """
         pred  : (N,1,D,H,W) logits or prob

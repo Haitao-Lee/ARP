@@ -147,7 +147,7 @@ def crop_around_island(image, crop_size):
 
     if len(non_zero_coords) == 0:
         print("Warning: No non-zero voxels found in the image.")
-        return None  # 或者返回原始图像或其他默认值
+        return None  # or fall back to the original image / a caller default
 
     # Calculate the center of the island
     center_of_mass = np.mean(non_zero_coords, axis=0).astype(int)

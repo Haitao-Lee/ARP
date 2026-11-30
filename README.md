@@ -2,10 +2,10 @@
 
 Official implementation of the paper: **“ARPFlow: Natural Growth-Simulated Flow Matching Supporting Precise Post-preservation Alveolar Ridge Morphology Remodeling.”**
 
-> [!CAUTION]
-> The codebase is under active cleanup: logic is being simplified and the modules
-> are being made more self-contained. Expect occasional breaking changes until the
-> camera-ready release.
+> [!NOTE]
+> This repository accompanies the manuscript under review. The released code
+> reproduces the results reported in the paper; a camera-ready release with the
+> finalized scripts will follow acceptance.
 
 ---
 
