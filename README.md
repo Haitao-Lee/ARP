@@ -110,10 +110,13 @@ Volumes must be resampled to **0.2 mm isotropic** and cropped or padded to
 **192 × 192 × 192** (see `data_preprocess.py`). Predictions are produced on the same
 grid, so any deviation is rejected by `predict.py` with an explicit error.
 
-Two plain-text files drive the training and evaluation scripts:
+Two plain-text files drive the scripts, with one case directory per line:
 
-* `all_dir_list.txt` — one case directory per line, used by `data_set.py`.
-* `internal_dir_list.txt`, `external_dir_list.txt` — cohorts used for reporting.
+* `internal_dir_list.txt` — the internal cohort; `data_set.py` derives the
+  train / validation / test split from it.
+* `external_dir_list.txt` — the held-out cohorts used for external validation.
+
+An optional `all_dir_list.txt` can list every case for bookkeeping.
 
 The clinical dataset cannot be released. To train on your own data, follow the same
 layout and list format.
